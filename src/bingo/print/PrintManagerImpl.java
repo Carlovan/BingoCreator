@@ -92,7 +92,7 @@ public class PrintManagerImpl implements PrintManager {
 			pages.putIfAbsent(card.getPrintNumber(), new PDPage(PrintManager.PAGE_SIZE));
 			final PDPageContentStream content = new PDPageContentStream(doc, pages.get(card.getPrintNumber()), PDPageContentStream.AppendMode.APPEND, false);
 
-			final boolean shouldTranslate = (card.getID() - BingoCardsFactory.DEFAULT_ID_START) % this.cardsInCarnet < this.cardsInCarnet / 2;
+			final boolean shouldTranslate = (card.getID() - BingoCardsFactory.DEFAULT_ID_START) % this.cardsInCarnet < this.pagesPerCarnet();
 			if(shouldTranslate) {
 				content.transform(Matrix.getTranslateInstance(0.0f, halfPageHeight));
 			}
@@ -110,8 +110,13 @@ public class PrintManagerImpl implements PrintManager {
 	@Override
 	public void setCards(List<BingoCard> cards) {
 		this.cards = cards.stream().map(PrintableBingoCardImpl::new)
-				.peek(c -> c.setPrintNumber((c.getID() - BingoCardsFactory.DEFAULT_ID_START) % (this.cardsInCarnet / 2) + (c.getCarnetID() - BingoCardsFactory.DEFAULT_ID_START)*(this.cardsInCarnet / 2) + 1))
+				.peek(c -> c.setPrintNumber((c.getID() - BingoCardsFactory.DEFAULT_ID_START) % this.cardsInCarnet % this.pagesPerCarnet() + (c.getCarnetID() - BingoCardsFactory.DEFAULT_ID_START)*this.pagesPerCarnet() + 1))
 				.collect(Collectors.toList());
+	}
+
+	// Two cards per sheet, rounded up so odd carnets do not divide by zero
+	private int pagesPerCarnet() {
+		return (this.cardsInCarnet + 1) / 2;
 	}
 
 	@Override

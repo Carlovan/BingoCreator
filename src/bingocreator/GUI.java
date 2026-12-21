@@ -130,6 +130,11 @@ public class GUI extends JFrame {
 		try {
 			cardsCount = Integer.parseInt(this.textCards.getText());
 			cardsInCarnet = Integer.parseInt(this.textCardsInCarnet.getText());
+			if (cardsCount < 1 || cardsInCarnet < 1) {
+				JOptionPane.showMessageDialog(null, "I valori inseriti devono essere maggiori di zero", "Errore",
+						JOptionPane.ERROR_MESSAGE);
+				return;
+			}
 			if (cardsCount % cardsInCarnet != 0) {
 				JOptionPane.showMessageDialog(null, String.format("L'ultimo carnet avrà solo %d cartelle invece che %d",
 						cardsCount % cardsInCarnet, cardsInCarnet), "Attenzione", JOptionPane.WARNING_MESSAGE);
