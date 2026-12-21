@@ -86,30 +86,7 @@ public class PrintableBingoCardImpl implements PrintableBingoCard {
 		stream.endText();
 
 		// Numbers
-		final int cols = 5;
-		final int rows = 2;
-		float squareSize = 20;
-		float squarePaddingH = 4;
-		float squarePadingV = 6;
-		float bottom = 100;
-		float left = 0;
-		for(int c = 0; c < cols; c++) {
-			for(int r = 0; r < rows; r++) {
-				stream.addRect(left + c*squareSize, bottom + r*squareSize, squareSize, squareSize);
-			}
-		}
-		stream.closeAndStroke();
-		stream.beginText();
-		stream.setFont(fonts.get(FontType.BOLD), 10);
-		stream.newLineAtOffset(left + squarePaddingH, bottom + squareSize + squarePadingV);
-		for(int c = 0; c < cols; c++) {
-			for(int r = 0; r < rows; r++) {
-				stream.showText(String.format("%02d", this.getValues().get(c*rows + r)));
-				stream.newLineAtOffset(0, -squareSize);
-			}
-			stream.newLineAtOffset(squareSize, 2*squareSize);
-		}
-		stream.endText();
+		this.addNumbers(stream, fonts, 0, 100, 13, 7);
 
 		// Footer
 		stream.beginText();
@@ -190,33 +167,14 @@ public class PrintableBingoCardImpl implements PrintableBingoCard {
 		stream.endText();
 
 		// Numbers
+		final float squareSize = 18;
 		final float numbersMarginT = 5;
-		squareSize = 27;
-		squarePaddingH = 3;
-		squarePadingV = 7;
-		bottom = amountBoxY - numbersMarginT - rows*squareSize;
-		left = 0;
-		for(int c = 0; c < cols; c++) {
-			for(int r = 0; r < rows; r++) {
-				stream.addRect(left + c*squareSize, bottom + r*squareSize, squareSize, squareSize);
-			}
-		}
-		stream.closeAndStroke();
-		stream.beginText();
-		stream.setFont(fonts.get(FontType.BOLD), 19);
-		stream.newLineAtOffset(left + squarePaddingH, bottom + squareSize + squarePadingV);
-		for(int c = 0; c < cols; c++) {
-			for(int r = 0; r < rows; r++) {
-				stream.showText(String.format("%02d", this.getValues().get(c*rows + r)));
-				stream.newLineAtOffset(0, -squareSize);
-			}
-			stream.newLineAtOffset(squareSize, 2*squareSize);
-		}
-		stream.endText();
+		final float bottom = amountBoxY - numbersMarginT - BingoCard.ROWS * squareSize;
+		this.addNumbers(stream, fonts, 0, bottom, squareSize, 11);
 
 		// Prices
 		stream.beginText();
-		stream.newLineAtOffset(cols*squareSize + left + 10, bottom + rows * squareSize);
+		stream.newLineAtOffset(BingoCard.COLUMNS * squareSize + 10, bottom + BingoCard.ROWS * squareSize);
 		for(final StyledText t : parameters.getPrices()) {
 			stream.setFont(fonts.get(FontType.REGULAR), t.getFontSize());
 			stream.setLeading(t.getFontSize() + 1);
@@ -281,6 +239,44 @@ public class PrintableBingoCardImpl implements PrintableBingoCard {
 	@Override
 	public int getValuesCount() {
 		return this.card.getValuesCount();
+	}
+
+	/**
+	 * Draws the 3x9 number grid, leaving empty cells blank.
+	 */
+	private void addNumbers(final PDPageContentStream stream, final Map<FontType, PDFont> fonts, final float left,
+			final float bottom, final float squareSize, final float fontSize) throws IOException {
+		final float paddingH = 3;
+		final float paddingV = 4;
+		for (int c = 0; c < BingoCard.COLUMNS; c++) {
+			for (int r = 0; r < BingoCard.ROWS; r++) {
+				stream.addRect(left + c * squareSize, this.cellY(r, bottom, squareSize), squareSize, squareSize);
+			}
+		}
+		stream.closeAndStroke();
+		stream.setFont(fonts.get(FontType.BOLD), fontSize);
+		for (int c = 0; c < BingoCard.COLUMNS; c++) {
+			for (int r = 0; r < BingoCard.ROWS; r++) {
+				final Integer value = this.getValue(r, c);
+				if (value == null) {
+					continue;
+				}
+				stream.beginText();
+				stream.newLineAtOffset(left + c * squareSize + paddingH, this.cellY(r, bottom, squareSize) + paddingV);
+				stream.showText(String.format("%02d", value));
+				stream.endText();
+			}
+		}
+	}
+
+	// Row 0 is the top row
+	private float cellY(final int row, final float bottom, final float squareSize) {
+		return bottom + (BingoCard.ROWS - 1 - row) * squareSize;
+	}
+
+	@Override
+	public Integer getValue(final int row, final int col) {
+		return this.card.getValue(row, col);
 	}
 
 	@Override

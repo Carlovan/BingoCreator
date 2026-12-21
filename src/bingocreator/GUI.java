@@ -33,6 +33,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.border.Border;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
+import bingo.BingoCard;
 import bingo.text.BingoCardParameters;
 import bingo.text.StyledText;
 import bingo.text.Texts;
@@ -248,8 +249,8 @@ public class GUI extends JFrame {
 	}
 
 	private JComponent createNumPlaceholder() {
-		final JPanel container = new JPanel(new GridLayout(2, 5));
-		for (int i = 0; i < 10; i++) {
+		final JPanel container = new JPanel(new GridLayout(BingoCard.ROWS, BingoCard.COLUMNS));
+		for (int i = 0; i < BingoCard.ROWS * BingoCard.COLUMNS; i++) {
 			final JLabel tmpLbl = new JPlaceholder("NUM", 9);
 			tmpLbl.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(Color.BLACK),
 					BorderFactory.createEmptyBorder(4, 4, 4, 4)));

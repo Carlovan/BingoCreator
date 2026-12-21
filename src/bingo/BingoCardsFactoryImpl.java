@@ -7,7 +7,6 @@ import java.util.stream.Stream;
 public class BingoCardsFactoryImpl implements BingoCardsFactory {
 	private int cardsCount = 0;
 	private int cardsInCarnet = DEFAULT_CARDS_IN_CARNET;
-	private int valuesCount = DEFAULT_VALUES_COUNT;
 
 	@Override
 	public void setCardsCount(final int count) {
@@ -20,13 +19,8 @@ public class BingoCardsFactoryImpl implements BingoCardsFactory {
 	}
 
 	@Override
-	public void setValuesCount(final int count) {
-		this.valuesCount = count;
-	}
-
-	@Override
 	public List<BingoCard> generateCards() {
-		final List<BingoCardImpl> cards = Stream.generate(() -> new BingoCardImpl(0, 0, this.valuesCount)).distinct()
+		final List<BingoCardImpl> cards = Stream.generate(() -> new BingoCardImpl(0, 0)).distinct()
 				.limit(this.cardsCount)
 				.collect(Collectors.toList());
 		for (int i = 0; i < cards.size(); i++) {
