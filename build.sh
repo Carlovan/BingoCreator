@@ -5,7 +5,8 @@ cd "$(dirname "$0")"
 rm -rf build
 mkdir -p build/classes
 
-javac -cp pdfbox-app-2.0.13.jar -d build/classes $(find src -name '*.java')
+# Target Java 8 so the jar also runs on older Windows JREs
+javac --release 8 -cp pdfbox-app-2.0.13.jar -d build/classes $(find src -name '*.java')
 cp src/bingo/print/*.ttf build/classes/bingo/print/
 
 # Bundle PDFBox so the jar runs standalone.
