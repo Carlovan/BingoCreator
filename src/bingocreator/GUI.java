@@ -422,9 +422,12 @@ public class GUI extends JFrame {
 		// Amount box
 		constraint.fill = GridBagConstraints.BOTH;
 		constraint.gridwidth = 2;
-		final JPanel amountBox = new JPanel(new GridLayout(2, 1));
+		final JPanel amountBox = new JPanel(new GridLayout(3, 1));
 		amountBox.setBorder(BorderFactory.createLineBorder(Color.BLACK));
 		tmpSTF = new StyledTextField("CINQUINA FILATA €", 11); // TODO settable
+		this.textAmount.add(tmpSTF);
+		amountBox.add(tmpSTF);
+		tmpSTF = new StyledTextField("DECINA FILATA €", 11); // TODO settable
 		this.textAmount.add(tmpSTF);
 		amountBox.add(tmpSTF);
 		tmpSTF = new StyledTextField("TOMBOLA €", 11); // TODO settable

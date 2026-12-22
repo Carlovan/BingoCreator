@@ -10,8 +10,7 @@ public class Texts {
 			new StyledTextImpl("TOMBOLA DELLA\nSEGAVECCHIA", 14f) };
 
 	private static final StyledText[] FOOTER = new StyledText[] {
-			new StyledTextImpl("L'utile della manifestazione verrà investito per le attività forlimpopolesi di", 10),
-			new StyledTextImpl("AVIS COMUNALE DI FORLIMPOPOLI", 10) };
+			new StyledTextImpl("L'utile della manifestazione verrà investito per le attività forlimpopolesi di AVIS COMUNALE DI FORLIMPOPOLI", 7.5f) };
 
 	private static final StyledText AUTH_TITLE = new StyledTextImpl("Comunicazioni", 10);
 

@@ -127,7 +127,7 @@ public class PrintableBingoCardImpl implements PrintableBingoCard {
 		final float bigLogoH = 120;
 		final float smallLogoX = bigLogoW - smallLogoW;
 		final float smallLogoY = size.getHeight() - topMargin - smallLogoH;
-		final float bigLogoBottom = 215;
+		final float bigLogoBottom = 208;
 		final float stemmaSize = smallLogoH / 3;
 		final PDImageXObject smallLogo = PDImageXObject.createFromFile(parameters.getSmallLogoName(), document);
 		final PDImageXObject bigLogo = PDImageXObject.createFromFile(parameters.getBigLogoName(), document);
@@ -139,15 +139,15 @@ public class PrintableBingoCardImpl implements PrintableBingoCard {
 		stream.closeAndStroke();
 
 		// Middle
-		final float amountBoxH = 50;
+		final float amountBoxH = 48;
 		final float amountBoxW = 155;
 		final float amountBoxMarginT = 5;
 		final float amountBoxY = bigLogoBottom - amountBoxMarginT - amountBoxH; 
 		stream.addRect(0, amountBoxY, amountBoxW, amountBoxH);
 		stream.closeAndStroke();
 		stream.beginText();
-		stream.setLeading(20);
-		stream.newLineAtOffset(10, bigLogoBottom - amountBoxMarginT - 20);
+		stream.setLeading(14);
+		stream.newLineAtOffset(10, bigLogoBottom - amountBoxMarginT - 14);
 		for (final StyledText t : parameters.getAmount()) {
 			stream.setFont(fonts.get(FontType.REGULAR), t.getFontSize());
 			stream.showText(t.getText());
@@ -156,7 +156,7 @@ public class PrintableBingoCardImpl implements PrintableBingoCard {
 		stream.endText();
 
 		stream.beginText();
-		stream.newLineAtOffset(amountBoxW + 8, bigLogoBottom - 25);
+		stream.newLineAtOffset(amountBoxW + 8, bigLogoBottom - 17);
 		stream.setLeading(16);
 		for (final StyledText t : parameters.getMiddle()) {
 			stream.setFont(titleFont, t.getFontSize());
@@ -167,14 +167,14 @@ public class PrintableBingoCardImpl implements PrintableBingoCard {
 		stream.endText();
 
 		// Numbers
-		final float squareSize = 18;
+		final float squareSize = 24;
 		final float numbersMarginT = 5;
 		final float bottom = amountBoxY - numbersMarginT - BingoCard.ROWS * squareSize;
-		this.addNumbers(stream, fonts, 0, bottom, squareSize, 11);
+		this.addNumbers(stream, fonts, 0, bottom, squareSize, 18);
 
 		// Prices
 		stream.beginText();
-		stream.newLineAtOffset(BingoCard.COLUMNS * squareSize + 10, bottom + BingoCard.ROWS * squareSize);
+		stream.newLineAtOffset(220, 142);
 		for(final StyledText t : parameters.getPrices()) {
 			stream.setFont(fonts.get(FontType.REGULAR), t.getFontSize());
 			stream.setLeading(t.getFontSize() + 1);
@@ -183,33 +183,33 @@ public class PrintableBingoCardImpl implements PrintableBingoCard {
 		}
 		stream.endText();
 
-		// Boxes
-		boxX = 0;
-		final float boxMarginR = 5;
-		final float boxMarginT = 5;
-		final float boxY = bottom - boxMarginT - boxH;
-		stream.addRect(boxX, boxY, boxW, boxH);
-		stream.addRect(boxX + boxW + boxMarginR, boxY, boxW, boxH);
+		// Boxes, right under the numbers grid
+		final float idBoxW = 105;
+		final float idBoxH = 26;
+		final float idBoxMarginR = 6;
+		final float authRectX = 220;
+		final float idBoxY = 48;
+		stream.addRect(0, idBoxY, idBoxW, idBoxH);
+		stream.addRect(idBoxW + idBoxMarginR, idBoxY, idBoxW, idBoxH);
 		stream.closeAndStroke();
 		stream.beginText();
-		stream.setFont(fonts.get(FontType.REGULAR), 10);
-		stream.newLineAtOffset(boxX + boxMarginH, boxY + boxMarginV);
+		stream.setFont(fonts.get(FontType.REGULAR), 9);
+		stream.newLineAtOffset(boxMarginH, idBoxY + boxMarginV + 4);
 		stream.showText("Cartella N° " + String.format("%04d", this.getID()));
-		stream.newLineAtOffset(boxW + boxMarginR, 0);
+		stream.newLineAtOffset(idBoxW + idBoxMarginR, 0);
 		stream.showText("Bollettario N° " + String.format("%04d", this.getCarnetID()));
 		stream.endText();
 		
 		// Authorizations
-		final float authRectW = 195;
-		final float authRectH = 45; 
-		final float authRectX = boxX + 2*(boxW + boxMarginR);
-		final float authRectY = bottom - boxMarginT - authRectH;
+		final float authRectW = 196;
+		final float authRectH = 42; 
+		final float authRectY = 48;
 		stream.addRect(authRectX, authRectY, authRectW, authRectH);
 		stream.closeAndStroke();
 		stream.beginText();
 		stream.newLineAtOffset(authRectX + 5, authRectY + 4);
 		final StyledText authTitle = Texts.getAuthorizationTitle();
-		stream.setLeading(-(authTitle.getFontSize()));
+		stream.setLeading(-(authTitle.getFontSize() - 1));
 		final List<StyledText> authorizations = parameters.getAuthorizations();
 		// Printed backwards
 		for (int i = authorizations.size() - 1; i >= 0; i--) {
@@ -224,7 +224,7 @@ public class PrintableBingoCardImpl implements PrintableBingoCard {
 
 		// Footer
 		stream.beginText();
-		stream.newLineAtOffset(5, 35);
+		stream.newLineAtOffset(5, 20);
 		stream.setLeading(15);
 		for (final StyledText t : Texts.getFooter()) {
 			stream.setFont(fonts.get(FontType.BOLD), t.getFontSize());
@@ -246,24 +246,27 @@ public class PrintableBingoCardImpl implements PrintableBingoCard {
 	 */
 	private void addNumbers(final PDPageContentStream stream, final Map<FontType, PDFont> fonts, final float left,
 			final float bottom, final float squareSize, final float fontSize) throws IOException {
-		final float paddingH = 3;
-		final float paddingV = 4;
+		final PDFont numberFont = fonts.get(FontType.BOLD);
+		// Centers the digits: the baseline must leave equal space above the cap height and below it
+		final float paddingV = (squareSize - numberFont.getFontDescriptor().getCapHeight() / 1000 * fontSize) / 2;
 		for (int c = 0; c < BingoCard.COLUMNS; c++) {
 			for (int r = 0; r < BingoCard.ROWS; r++) {
 				stream.addRect(left + c * squareSize, this.cellY(r, bottom, squareSize), squareSize, squareSize);
 			}
 		}
 		stream.closeAndStroke();
-		stream.setFont(fonts.get(FontType.BOLD), fontSize);
+		stream.setFont(numberFont, fontSize);
 		for (int c = 0; c < BingoCard.COLUMNS; c++) {
 			for (int r = 0; r < BingoCard.ROWS; r++) {
 				final Integer value = this.getValue(r, c);
 				if (value == null) {
 					continue;
 				}
+				final String text = String.format("%02d", value);
+				final float paddingH = (squareSize - numberFont.getStringWidth(text) / 1000 * fontSize) / 2;
 				stream.beginText();
 				stream.newLineAtOffset(left + c * squareSize + paddingH, this.cellY(r, bottom, squareSize) + paddingV);
-				stream.showText(String.format("%02d", value));
+				stream.showText(text);
 				stream.endText();
 			}
 		}
