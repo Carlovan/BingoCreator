@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Creatore cartelle tombola</title>
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #1f1f1f;
+      background: #f5f5f5;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 0 20px;
+      background: #fff;
+      border-bottom: 1px solid #ddd;
+    }
+    header h1 {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0 24px 0 0;
+      padding: 14px 0;
+    }
+    .tabs { display: flex; gap: 4px; }
+    .tab {
+      border: 0;
+      background: transparent;
+      padding: 14px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      color: #555;
+      border-bottom: 2px solid transparent;
+    }
+    .tab.active {
+      color: #111;
+      font-weight: 600;
+      border-bottom-color: #1677ff;
+    }
+    main { padding: 20px; }
+    .panel {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 20px;
+    }
+    .error {
+      color: #b00020;
+      background: #fff1f2;
+      border: 1px solid #ffcdd2;
+      border-radius: 4px;
+      padding: 8px 10px;
+      margin-top: 12px;
+      white-space: pre-wrap;
+    }
+    #bootError { margin: 20px; }
+    .status { color: #444; font-size: 13px; margin-left: 12px; }
+    .row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; }
+    .field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+    .field input {
+      width: 130px;
+      padding: 7px 8px;
+      font-size: 14px;
+      border: 1px solid #bbb;
+      border-radius: 4px;
+    }
+    button.primary {
+      padding: 8px 16px;
+      font-size: 14px;
+      border: 0;
+      border-radius: 4px;
+      background: #1677ff;
+      color: #fff;
+      cursor: pointer;
+    }
+    button.primary:disabled { opacity: 0.6; cursor: default; }
+    button.toolbar {
+      padding: 7px 12px;
+      font-size: 13px;
+      border: 1px solid #bbb;
+      border-radius: 4px;
+      background: #fff;
+      cursor: pointer;
+    }
+    .template-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .help {
+      font-size: 12px;
+      color: #555;
+      margin: 0 0 12px;
+      line-height: 1.5;
+    }
+    code { background: #f1f1f1; padding: 1px 4px; border-radius: 3px; }
+    #designer, #templatePreviewCanvas {
+      width: 100%;
+      height: calc(100vh - 230px);
+      min-height: 480px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .notice {
+      background: #fffbe6;
+      border: 1px solid #ffe58f;
+      border-radius: 4px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+    .notice button.link {
+      border: 0;
+      background: none;
+      color: #1677ff;
+      text-decoration: underline;
+      cursor: pointer;
+      font: inherit;
+      padding: 0;
+    }
+    #previewSection h2 {
+      font-size: 14px;
+      font-weight: 600;
+      margin: 20px 0 8px;
+    }
+    #previewSection { margin-top: 4px; }
+  </style>
+  <script type="importmap">{
+    "imports": {
+      "@pdfme/ui": "https://esm.sh/@pdfme/ui@6.2.8?deps=@pdfme/common@6.2.8,@pdfme/schemas@6.2.8",
+      "@pdfme/generator": "https://esm.sh/@pdfme/generator@6.2.8?deps=@pdfme/common@6.2.8,@pdfme/schemas@6.2.8",
+      "@pdfme/common": "https://esm.sh/@pdfme/common@6.2.8",
+      "@pdfme/schemas": "https://esm.sh/@pdfme/schemas@6.2.8",
+      "pdf-lib": "https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm"
+    }
+  }</script>
+</head>
+<body>
+  <header>
+    <h1>Creatore cartelle tombola</h1>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="generate" role="tab" aria-selected="true">Genera</button>
+      <button class="tab" data-tab="template" role="tab" aria-selected="false">Template</button>
+    </div>
+  </header>
+
+  <div id="bootError" class="error" hidden></div>
+
+  <main>
+    <section class="panel" data-panel="generate">
+      <div id="generateTemplateNotice" class="notice" hidden>
+        Nessun template caricato. Carica un template nella scheda
+        <button id="gotoTemplateBtn" class="link" type="button">Template</button>
+        prima di generare.
+      </div>
+      <div class="row">
+        <label class="field">
+          Numero cartelle
+          <input id="cardsCount" type="number" min="1" step="1" value="10">
+        </label>
+        <label class="field">
+          Cartelle per bollettario
+          <input id="cardsPerCarnet" type="number" min="1" step="1" value="10">
+        </label>
+        <button id="generateBtn" class="primary" type="button">Genera PDF</button>
+        <span id="generateStatus" class="status"></span>
+      </div>
+      <div id="generateError" class="error" hidden></div>
+      <div id="previewSection" hidden>
+        <h2>Anteprima template</h2>
+        <div id="templatePreviewCanvas"></div>
+      </div>
+    </section>
+
+    <section class="panel" data-panel="template" hidden>
+      <div class="template-toolbar">
+        <button id="saveTemplateBtn" class="toolbar" type="button">Salva template</button>
+        <button id="loadTemplateBtn" class="toolbar" type="button">Carica template</button>
+        <input id="templateFile" type="file" accept=".json,application/json" hidden>
+        <span id="templateStatus" class="status"></span>
+      </div>
+      <p class="help">
+        Template A5 orizzontale (210 × 148,5 mm), una pagina. Campi riservati:
+        <code>cartella</code> / <code>cartella_*</code>, <code>bollettario</code> / <code>bollettario_*</code>,
+        griglia <code>cell_r0_c0</code> … <code>cell_r2_c8</code>, e facoltativa <code>matrix_cell_r0_c0</code> … <code>matrix_cell_r2_c8</code>.
+      </p>
+      <div id="templateError" class="error" hidden></div>
+      <p id="noTemplateMessage" class="help">Nessun template caricato. Premi <strong>Carica template</strong> per iniziare.</p>
+      <div id="designer" hidden></div>
+    </section>
+  </main>
+
+  <script type="module">
+/*__INLINE_JS__*/
+  </script>
+</body>
+</html>

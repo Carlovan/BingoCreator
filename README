@@ -1,7 +1,21 @@
-## Building
-Run `./build.sh` (needs JDK 11+) to compile and create `Tombola.jar`.  
-Try it with `java -jar Tombola.jar`.  
+# Creatore cartelle tombola
 
-Alternatively, open with Eclipse then File > Export > Runnable JAR and save it in the root of the project as `Tombola.jar`.  
-Everything is packed inside the project (event fonts): if it can't load it it Eclipse's fault, just expand `bingo.print` package, maybe it help to refresh its memory.  
-Then run the `pack.sh` script to create a nice `.zip` file with the Jar and the images, ready to be sent to the client.
+Single-file browser app. Open `bingocreator.html` directly in modern Chrome (no local server needed; internet access is required to load pdfme and pdf-lib from CDN).
+
+## Use
+
+1. Open the **Template** tab and load a pdfme template JSON (`Carica template`).
+2. Optionally edit the template in the embedded pdfme Designer and save it with `Salva template`.
+3. Open the **Genera** tab, enter number of cartelle and cartelle per bollettario, then generate and download the printable A4 PDF (two A5 cartelle per sheet).
+
+No default template is bundled: a template must always be loaded before generating.
+
+Reserved template fields: `cartella` / `cartella_*`, `bollettario` / `bollettario_*`, grid cells `cell_r0_c0` … `cell_r2_c8`, and optional `matrix_cell_r0_c0` … `matrix_cell_r2_c8`.
+
+## Rebuild
+
+Sources live in `web/`. After editing them, regenerate the single HTML file:
+
+```
+python3 web/build.py
+```
