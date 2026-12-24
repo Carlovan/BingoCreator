@@ -461,6 +461,84 @@ async function generatePdf(template, cards, cardsInCarnet, setStatus) {
   return { bytes: await outDoc.save(), pageCount: pages.length };
 }
 
+
+function createStretchableImagePlugin(baseImagePlugin) {
+  const basePropPanelSchema = baseImagePlugin.propPanel?.schema;
+  return {
+    ...baseImagePlugin,
+    pdf: async (arg) => {
+      if (arg.schema?.objectFit !== "fill") return baseImagePlugin.pdf(arg);
+      const { value, schema, pdfDoc, page, pdfLib, _cache } = arg;
+      if (!value) return;
+      let image = _cache ? _cache.get(value) : null;
+      if (!image) {
+        const comma = value.indexOf(",");
+        const bin = atob(value.slice(comma + 1));
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        image = value.slice(0, comma).includes("image/png")
+          ? await pdfDoc.embedPng(bytes)
+          : await pdfDoc.embedJpg(bytes);
+        if (_cache) _cache.set(value, image);
+      }
+      const mmToPt = (mm) => (mm * 72) / 25.4;
+      const pageHeight = page.getHeight();
+      const width = mmToPt(schema.width);
+      const height = mmToPt(schema.height);
+      let x = mmToPt(schema.position.x);
+      let y = pageHeight - mmToPt(schema.position.y) - height;
+      const rotateDegrees = schema.rotate ? -schema.rotate : 0;
+      if (rotateDegrees) {
+        const pivotX = x + width / 2;
+        const pivotY = pageHeight - mmToPt(schema.position.y) - height / 2;
+        const rad = (rotateDegrees * Math.PI) / 180;
+        const dx = x - pivotX;
+        const dy = y - pivotY;
+        x = Math.cos(rad) * dx - Math.sin(rad) * dy + pivotX;
+        y = Math.sin(rad) * dx + Math.cos(rad) * dy + pivotY;
+      }
+      page.drawImage(image, {
+        x,
+        y,
+        width,
+        height,
+        rotate: typeof pdfLib.degrees === "function" ? pdfLib.degrees(rotateDegrees) : (rotateDegrees * Math.PI) / 180,
+        opacity: schema.opacity,
+      });
+    },
+    ui: (arg) => {
+      baseImagePlugin.ui(arg);
+      if (arg.schema?.objectFit !== "fill") return;
+      const container = arg.rootElement.lastElementChild;
+      if (!container) return;
+      container.style.backgroundSize = "100% 100%";
+      const img = container.querySelector("img");
+      if (img) {
+        img.style.objectFit = "fill";
+        img.style.objectPosition = "center center";
+      }
+    },
+    propPanel: {
+      ...baseImagePlugin.propPanel,
+      schema: (args) => {
+        const schema = basePropPanelSchema(args);
+        const fit = schema.objectFit;
+        if (fit?.props?.options && !fit.props.options.some((o) => o.value === "fill")) {
+          fit.props.options = [
+            ...fit.props.options,
+            { label: "Stira (senza proporzioni)", value: "fill" },
+          ];
+        }
+        if (schema.objectPosition) {
+          schema.objectPosition.hidden =
+            args.activeSchema?.objectFit === "cover" || args.activeSchema?.objectFit === "fill";
+        }
+        return schema;
+      },
+    },
+  };
+}
+
 // ---------------- UI ----------------
 
 function setupTabs() {
@@ -638,7 +716,7 @@ async function boot() {
     pdfLib = pdf;
     PLUGINS = {
       text: schemas.text,
-      image: schemas.image,
+      image: createStretchableImagePlugin(schemas.image),
       rectangle: schemas.rectangle,
       line: schemas.line,
     };

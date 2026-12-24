@@ -1305,7 +1305,7 @@
         },
         "width": 140.11,
         "height": 41.33,
-        "objectFit": "contain",
+        "objectFit": "fill",
         "readOnly": false,
         "objectPosition": "center center"
       },
@@ -2414,7 +2414,7 @@
         "type": "text",
         "content": "Cartella N°",
         "position": {
-          "x": 66.01,
+          "x": 67.06,
           "y": 127.15
         },
         "width": 17,
@@ -2433,7 +2433,7 @@
         "type": "text",
         "content": "0001",
         "position": {
-          "x": 82.75,
+          "x": 83.8,
           "y": 127.15
         },
         "width": 8.5,
@@ -2467,7 +2467,7 @@
         "type": "text",
         "content": "Bollettario N°",
         "position": {
-          "x": 103.05,
+          "x": 104.19,
           "y": 127.15
         },
         "width": 21,
@@ -2486,7 +2486,7 @@
         "type": "text",
         "content": "0001",
         "position": {
-          "x": 123.85,
+          "x": 124.99,
           "y": 127.15
         },
         "width": 8.5,
